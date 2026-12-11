@@ -1,11 +1,13 @@
 
 import math
+import textwrap
 from pathlib import Path
 
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 import streamlit as st
+
 
 # =========================================================
 # 1. KONFIGURASI HALAMAN
@@ -19,6 +21,7 @@ st.set_page_config(
 )
 
 BASE = Path(__file__).parent
+
 
 # =========================================================
 # 2. IDENTITAS VISUAL
@@ -81,6 +84,18 @@ p, label, span, div {
     font-family: 'Inter', sans-serif;
 }
 
+/* SIDEBAR */
+
+section[data-testid="stSidebar"] {
+    width: 280px !important;
+    min-width: 280px !important;
+    max-width: 280px !important;
+}
+
+section[data-testid="stSidebar"] > div {
+    width: 280px !important;
+}
+
 [data-testid="stSidebar"] {
     background: #FFFFFF;
     border-right: 1px solid var(--border);
@@ -88,11 +103,15 @@ p, label, span, div {
 
 [data-testid="stSidebar"] .block-container {
     padding-top: 1.8rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
 }
 
 [data-testid="stSidebar"] h3 {
     color: var(--navy) !important;
 }
+
+/* TABS */
 
 [data-testid="stTabs"] {
     background: transparent;
@@ -110,53 +129,35 @@ p, label, span, div {
     border-bottom-color: var(--blue) !important;
 }
 
+/* TABLE */
+
 [data-testid="stDataFrame"] {
     border: 1px solid var(--border);
     border-radius: 10px;
     overflow: hidden;
 }
 
+/* ALERT */
+
 [data-testid="stAlert"] {
     border-radius: 9px;
 }
 
-.stSlider [data-baseweb="slider"] {
-    padding-top: 8px;
-    padding-bottom: 8px;
-}
+/* DIVIDER */
 
-.stSlider [role="slider"] {
-    background-color: var(--blue);
-    border-color: var(--blue);
-}
-
-.stSlider [data-baseweb="slider"] div[data-testid] {
-    color: var(--navy);
-}
-
-.stCheckbox label {
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.stDivider {
+.stDivider, hr {
     border-color: var(--border);
-}
-
-hr {
-    border-color: var(--border);
-}
-
-[data-testid="stVerticalBlockBorderWrapper"] {
-    border-radius: 10px;
-    border-color: var(--border);
-    background: white;
 }
 
 /* HEADER */
 
 .dashboard-header {
-    background: linear-gradient(115deg, #19324D 0%, #28577B 65%, #3976B9 100%);
+    background: linear-gradient(
+        115deg,
+        #19324D 0%,
+        #28577B 65%,
+        #3976B9 100%
+    );
     padding: 27px 30px;
     border-radius: 13px;
     margin-bottom: 23px;
@@ -242,7 +243,7 @@ hr {
 .filter-heading {
     color: var(--navy);
     font-size: 17px;
-    font-weight: 700;
+    font-weight: 800;
     margin-bottom: 5px;
 }
 
@@ -253,25 +254,88 @@ hr {
     margin-bottom: 17px;
 }
 
+/* PARAMETER GROUP */
+
 .filter-group {
-    border-left: 3px solid var(--blue);
-    padding-left: 11px;
-    margin-top: 19px;
-    margin-bottom: 12px;
-    color: var(--navy);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .3px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    margin-top: 18px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    border-left: 4px solid;
 }
 
+.filter-blue {
+    background: #EAF1FA;
+    border-color: #3976B9;
+    color: #28577B;
+}
+
+.filter-teal {
+    background: #E8F5F3;
+    border-color: #229B91;
+    color: #18766F;
+}
+
+.filter-purple {
+    background: #F0EDFA;
+    border-color: #7966B3;
+    color: #625096;
+}
+
+.filter-amber {
+    background: #FBF3E6;
+    border-color: #D99A3D;
+    color: #A87320;
+}
+
+/* SLIDER PANEL */
+
+[data-testid="stSidebar"] [data-testid="stSlider"] {
+    background: #F7F9FC;
+    border: 1px solid #E6ECF2;
+    border-radius: 8px;
+    padding: 11px 12px 5px 12px;
+    margin-bottom: 10px;
+}
+
+[data-testid="stSidebar"] [data-testid="stSlider"] label {
+    color: #52677D;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+[data-testid="stSidebar"] [role="slider"] {
+    border-color: #3976B9;
+}
+
+/* CHECKBOX */
+
+[data-testid="stSidebar"] [data-testid="stCheckbox"] {
+    background: #FFF8EC;
+    border: 1px solid #F0E1C5;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.stCheckbox label {
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* FILTER NOTE */
+
 .filter-note {
-    background: #F0F5FA;
-    border-radius: 7px;
-    padding: 11px;
+    background: linear-gradient(135deg, #EDF4FA, #F5F1FB);
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 12px;
     color: #64788D;
     font-size: 10px;
-    line-height: 1.6;
-    margin-top: 18px;
+    line-height: 1.8;
+    margin-top: 17px;
 }
 
 /* RECOMMENDATION CARD */
@@ -362,8 +426,15 @@ hr {
     .recommendation-metrics {
         gap: 6px;
     }
-}
 
+    .rec-metric {
+        padding: 8px;
+    }
+
+    .rec-metric-value {
+        font-size: 13px;
+    }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -429,15 +500,15 @@ except FileNotFoundError as e:
 
 rules["pair"] = rules.apply(
     lambda r: " | ".join(
-        sorted([r["antecedents"], r["consequents"]])
+        sorted([str(r["antecedents"]), str(r["consequents"])])
     ),
     axis=1
 )
 
 rules["seri_sama"] = (
-    rules["antecedents"].str.split().str[:2].str.join(" ")
+    rules["antecedents"].astype(str).str.split().str[:2].str.join(" ")
     ==
-    rules["consequents"].str.split().str[:2].str.join(" ")
+    rules["consequents"].astype(str).str.split().str[:2].str.join(" ")
 )
 
 
@@ -455,10 +526,11 @@ berdasarkan karakteristik transaksi.
 
 st.sidebar.divider()
 
+
 # SUPPORT
 
 st.sidebar.markdown(
-    '<div class="filter-group">01. SUPPORT</div>',
+    '<div class="filter-group filter-blue">01. SUPPORT</div>',
     unsafe_allow_html=True
 )
 
@@ -471,35 +543,35 @@ sup_hi = max(
 
 min_sup = st.sidebar.slider(
     "Minimum Support",
-    sup_lo,
-    sup_hi,
-    sup_lo,
-    0.005,
+    min_value=float(sup_lo),
+    max_value=float(sup_hi),
+    value=float(sup_lo),
+    step=0.005,
     format="%.3f"
 )
+
 
 # CONFIDENCE
 
 st.sidebar.markdown(
-    '<div class="filter-group" style="border-color:#229B91;">'
-    '02. CONFIDENCE</div>',
+    '<div class="filter-group filter-teal">02. CONFIDENCE</div>',
     unsafe_allow_html=True
 )
 
 min_conf = st.sidebar.slider(
     "Minimum Confidence",
-    0.30,
-    1.00,
-    0.50,
-    0.05,
+    min_value=0.30,
+    max_value=1.00,
+    value=0.50,
+    step=0.05,
     format="%.2f"
 )
+
 
 # LIFT
 
 st.sidebar.markdown(
-    '<div class="filter-group" style="border-color:#7966B3;">'
-    '03. LIFT</div>',
+    '<div class="filter-group filter-purple">03. LIFT</div>',
     unsafe_allow_html=True
 )
 
@@ -512,19 +584,19 @@ lift_hi = max(
 
 min_lift = st.sidebar.slider(
     "Minimum Lift",
-    lift_lo,
-    lift_hi,
-    lift_lo,
-    0.5
+    min_value=lift_lo,
+    max_value=lift_hi,
+    value=lift_lo,
+    step=0.5
 )
 
-# ADDITIONAL FILTER
+
+# FILTER TAMBAHAN
 
 st.sidebar.divider()
 
 st.sidebar.markdown(
-    '<div class="filter-group" style="border-color:#D99A3D;">'
-    '04. FILTER TAMBAHAN</div>',
+    '<div class="filter-group filter-amber">04. FILTER TAMBAHAN</div>',
     unsafe_allow_html=True
 )
 
@@ -594,7 +666,7 @@ with tab1:
 
     # KPI CARDS
 
-    if ringkasan is not None:
+    if ringkasan is not None and len(ringkasan) > 0:
 
         colors = [
             "#3976B9",
@@ -627,8 +699,7 @@ with tab1:
 
                 st.markdown(
                     f"""
-                    <div class="kpi-card"
-                         style="--accent:{color};">
+                    <div class="kpi-card" style="--accent:{color};">
                         <div class="kpi-label">
                             {r['metrik']}
                         </div>
@@ -642,6 +713,9 @@ with tab1:
                     """,
                     unsafe_allow_html=True
                 )
+
+    else:
+        st.info("File ringkasan.csv belum tersedia.")
 
     st.write("")
     st.divider()
@@ -810,6 +884,7 @@ with tab2:
     c1, c2 = st.columns(2, gap="medium")
 
     with c1:
+
         st.markdown(
             f"""
             <div class="kpi-card" style="--accent:#3976B9;">
@@ -824,6 +899,7 @@ with tab2:
         )
 
     with c2:
+
         st.markdown(
             f"""
             <div class="kpi-card" style="--accent:#229B91;">
@@ -968,65 +1044,66 @@ with tab3:
             start=1
         ):
 
-            st.markdown(
-                f"""
-                <div class="recommendation-card">
+            recommendation_html = f"""
+            <div class="recommendation-card">
 
-                    <div class="recommendation-number">
-                        REKOMENDASI {i:02d}
-                    </div>
+                <div class="recommendation-number">
+                    REKOMENDASI {i:02d}
+                </div>
 
-                    <div class="recommendation-label">
-                        Produk yang Dibeli
-                    </div>
+                <div class="recommendation-label">
+                    Produk yang Dibeli
+                </div>
 
-                    <div class="recommendation-product">
-                        {row['antecedents']}
-                    </div>
+                <div class="recommendation-product">
+                    {row['antecedents']}
+                </div>
 
-                    <div style="margin-top:15px;"></div>
+                <div style="margin-top:15px;"></div>
 
-                    <div class="recommendation-label">
-                        Produk yang Cenderung Dibeli Bersamaan
-                    </div>
+                <div class="recommendation-label">
+                    Produk yang Cenderung Dibeli Bersamaan
+                </div>
 
-                    <div class="recommendation-product secondary">
-                        {row['consequents']}
-                    </div>
+                <div class="recommendation-product secondary">
+                    {row['consequents']}
+                </div>
 
-                    <div class="recommendation-metrics">
+                <div class="recommendation-metrics">
 
-                        <div class="rec-metric">
-                            <div class="rec-metric-label">
-                                Support
-                            </div>
-                            <div class="rec-metric-value">
-                                {row['support']:.2%}
-                            </div>
+                    <div class="rec-metric">
+                        <div class="rec-metric-label">
+                            Support
                         </div>
-
-                        <div class="rec-metric">
-                            <div class="rec-metric-label">
-                                Confidence
-                            </div>
-                            <div class="rec-metric-value">
-                                {row['confidence']:.2%}
-                            </div>
+                        <div class="rec-metric-value">
+                            {row['support']:.2%}
                         </div>
+                    </div>
 
-                        <div class="rec-metric">
-                            <div class="rec-metric-label">
-                                Lift
-                            </div>
-                            <div class="rec-metric-value">
-                                {row['lift']:.2f}x
-                            </div>
+                    <div class="rec-metric">
+                        <div class="rec-metric-label">
+                            Confidence
                         </div>
+                        <div class="rec-metric-value">
+                            {row['confidence']:.2%}
+                        </div>
+                    </div>
 
+                    <div class="rec-metric">
+                        <div class="rec-metric-label">
+                            Lift
+                        </div>
+                        <div class="rec-metric-value">
+                            {row['lift']:.2f}x
+                        </div>
                     </div>
 
                 </div>
-                """,
+
+            </div>
+            """
+
+            st.markdown(
+                textwrap.dedent(recommendation_html),
                 unsafe_allow_html=True
             )
-
