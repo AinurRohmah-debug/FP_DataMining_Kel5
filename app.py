@@ -7,139 +7,391 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import streamlit as st
 
-# =====================================================
-# PAGE CONFIGURATION
-# =====================================================
+# =========================================================
+# 1. KONFIGURASI HALAMAN
+# =========================================================
 
 st.set_page_config(
     page_title="Market Basket Analysis | Online Retail",
-    layout="wide"
+    page_icon=None,
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
-
-# =====================================================
-# PROFESSIONAL DASHBOARD STYLE
-# =====================================================
-
-st.markdown("""
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-    html, body, [class*="css"] {
-        font-family: 'Inter', Arial, sans-serif;
-    }
-
-    .stApp {
-        background-color: #F5F7FA;
-    }
-
-    .block-container {
-        padding-top: 2rem;
-        padding-bottom: 2rem;
-    }
-
-    h1 {
-        color: #243B53 !important;
-        font-size: 28px !important;
-        font-weight: 700 !important;
-        letter-spacing: -0.5px;
-    }
-
-    h2 {
-        color: #243B53 !important;
-        font-size: 20px !important;
-        font-weight: 600 !important;
-    }
-
-    h3 {
-        color: #334E68 !important;
-        font-size: 16px !important;
-        font-weight: 600 !important;
-    }
-
-    p, label, span {
-        color: #334155;
-    }
-
-    [data-testid="stSidebar"] {
-        background-color: #FFFFFF;
-        border-right: 1px solid #E2E8F0;
-    }
-
-    [data-testid="stMetric"] {
-        background-color: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 8px;
-        padding: 18px 20px;
-    }
-
-    [data-testid="stMetricLabel"] {
-        color: #64748B !important;
-        font-size: 13px !important;
-        font-weight: 500 !important;
-    }
-
-    [data-testid="stMetricValue"] {
-        color: #243B53 !important;
-        font-size: 26px !important;
-        font-weight: 700 !important;
-    }
-
-    [data-testid="stTabs"] button {
-        color: #64748B;
-        font-weight: 500;
-        font-size: 14px;
-    }
-
-    [data-testid="stTabs"] button[aria-selected="true"] {
-        color: #243B53 !important;
-        font-weight: 600;
-    }
-
-    [data-testid="stDataFrame"] {
-        border: 1px solid #E2E8F0;
-        border-radius: 8px;
-    }
-
-    [data-testid="stAlert"] {
-        border-radius: 8px;
-    }
-
-    div[data-testid="stVerticalBlock"] > div:has(> div.stMarkdown) {
-        color: #334155;
-    }
-
-    hr {
-        border-color: #E2E8F0;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-# =====================================================
-# HEADER
-# =====================================================
-
-st.title("Market Basket Analysis")
-
-st.markdown(
-    "<p style='color:#64748B; font-size:14px; margin-top:-12px;'>"
-    "Online Retail Transaction Analysis | "
-    "Association Rule Mining using Apriori Algorithm"
-    "</p>",
-    unsafe_allow_html=True
-)
-
-st.divider()
 
 BASE = Path(__file__).parent
 
+# =========================================================
+# 2. IDENTITAS VISUAL
+# =========================================================
 
-# =====================================================
-# LOAD DATA
-# =====================================================
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --navy: #19324D;
+    --blue: #3976B9;
+    --teal: #229B91;
+    --purple: #7966B3;
+    --amber: #D99A3D;
+    --red: #C76B72;
+    --bg: #F3F6FA;
+    --white: #FFFFFF;
+    --text: #26384A;
+    --muted: #77879A;
+    --border: #E3EAF1;
+}
+
+html, body, [class*="css"] {
+    font-family: 'Inter', sans-serif;
+}
+
+.stApp {
+    background: var(--bg);
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    max-width: 1500px;
+}
+
+h1, h2, h3 {
+    color: var(--navy) !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+h1 {
+    font-size: 29px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.8px;
+}
+
+h2 {
+    font-size: 20px !important;
+    font-weight: 700 !important;
+}
+
+h3 {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+}
+
+p, label, span, div {
+    font-family: 'Inter', sans-serif;
+}
+
+[data-testid="stSidebar"] {
+    background: #FFFFFF;
+    border-right: 1px solid var(--border);
+}
+
+[data-testid="stSidebar"] .block-container {
+    padding-top: 1.8rem;
+}
+
+[data-testid="stSidebar"] h3 {
+    color: var(--navy) !important;
+}
+
+[data-testid="stTabs"] {
+    background: transparent;
+}
+
+[data-testid="stTabs"] button {
+    font-size: 13px;
+    font-weight: 600;
+    color: #718096;
+    padding: 12px 18px;
+}
+
+[data-testid="stTabs"] button[aria-selected="true"] {
+    color: var(--blue) !important;
+    border-bottom-color: var(--blue) !important;
+}
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+[data-testid="stAlert"] {
+    border-radius: 9px;
+}
+
+.stSlider [data-baseweb="slider"] {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.stSlider [role="slider"] {
+    background-color: var(--blue);
+    border-color: var(--blue);
+}
+
+.stSlider [data-baseweb="slider"] div[data-testid] {
+    color: var(--navy);
+}
+
+.stCheckbox label {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.stDivider {
+    border-color: var(--border);
+}
+
+hr {
+    border-color: var(--border);
+}
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 10px;
+    border-color: var(--border);
+    background: white;
+}
+
+/* HEADER */
+
+.dashboard-header {
+    background: linear-gradient(115deg, #19324D 0%, #28577B 65%, #3976B9 100%);
+    padding: 27px 30px;
+    border-radius: 13px;
+    margin-bottom: 23px;
+    color: white;
+}
+
+.dashboard-header h1 {
+    color: white !important;
+    margin: 0;
+    font-size: 27px !important;
+}
+
+.dashboard-header p {
+    color: #D8E6F2;
+    font-size: 13px;
+    margin: 8px 0 0 0;
+}
+
+/* SECTION LABEL */
+
+.section-label {
+    color: #718096;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+/* KPI CARDS */
+
+.kpi-card {
+    background: #FFFFFF;
+    border: 1px solid #E4EAF1;
+    border-radius: 11px;
+    padding: 19px 18px 17px 20px;
+    min-height: 126px;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    box-shadow: 0 2px 7px rgba(35, 57, 80, 0.035);
+}
+
+.kpi-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--accent);
+}
+
+.kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #78889A;
+    margin-bottom: 13px;
+    line-height: 1.5;
+    min-height: 17px;
+    padding-right: 3px;
+}
+
+.kpi-value {
+    color: var(--navy);
+    font-size: clamp(20px, 2vw, 27px);
+    font-weight: 800;
+    letter-spacing: -0.7px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.kpi-description {
+    font-size: 10px;
+    color: #98A5B3;
+    margin-top: 7px;
+    line-height: 1.4;
+}
+
+/* FILTER PANEL */
+
+.filter-heading {
+    color: var(--navy);
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.filter-description {
+    color: #8795A5;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 17px;
+}
+
+.filter-group {
+    border-left: 3px solid var(--blue);
+    padding-left: 11px;
+    margin-top: 19px;
+    margin-bottom: 12px;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .3px;
+}
+
+.filter-note {
+    background: #F0F5FA;
+    border-radius: 7px;
+    padding: 11px;
+    color: #64788D;
+    font-size: 10px;
+    line-height: 1.6;
+    margin-top: 18px;
+}
+
+/* RECOMMENDATION CARD */
+
+.recommendation-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 7px rgba(35, 57, 80, 0.035);
+}
+
+.recommendation-number {
+    color: var(--blue);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.recommendation-label {
+    color: #8493A3;
+    font-size: 10px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.recommendation-product {
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.recommendation-product.secondary {
+    color: #258E88;
+}
+
+.recommendation-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.rec-metric {
+    background: #F5F8FB;
+    padding: 11px;
+    border-radius: 7px;
+    min-width: 0;
+}
+
+.rec-metric-label {
+    font-size: 10px;
+    color: #8190A0;
+    margin-bottom: 5px;
+}
+
+.rec-metric-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    overflow-wrap: anywhere;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+    .dashboard-header {
+        padding: 21px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 22px !important;
+    }
+
+    .kpi-card {
+        min-height: 112px;
+        padding: 15px;
+    }
+
+    .recommendation-metrics {
+        gap: 6px;
+    }
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# =========================================================
+# 3. HEADER DASHBOARD
+# =========================================================
+
+st.markdown("""
+<div class="dashboard-header">
+    <h1>Analisis Keranjang Belanja</h1>
+    <p>
+        Online Retail Transaction Analysis
+        &nbsp; | &nbsp;
+        Algoritma Apriori
+        &nbsp; | &nbsp;
+        Framework CRISP-DM
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+
+# =========================================================
+# 4. MEMUAT DATA
+# =========================================================
 
 @st.cache_data
 def load_data():
-    """Load CSV hasil pengolahan notebook."""
 
     rules = pd.read_csv(BASE / "rules_apriori.csv")
     top_prod = pd.read_csv(BASE / "top_products.csv")
@@ -171,11 +423,9 @@ except FileNotFoundError as e:
     st.stop()
 
 
-# =====================================================
-# DATA PREPARATION
-# =====================================================
-
-# Pasangan produk: A-B dan B-A dianggap sama
+# =========================================================
+# 5. PERSIAPAN DATA
+# =========================================================
 
 rules["pair"] = rules.apply(
     lambda r: " | ".join(
@@ -184,8 +434,6 @@ rules["pair"] = rules.apply(
     axis=1
 )
 
-# Penanda aturan antarvarian dalam satu seri produk
-
 rules["seri_sama"] = (
     rules["antecedents"].str.split().str[:2].str.join(" ")
     ==
@@ -193,23 +441,26 @@ rules["seri_sama"] = (
 )
 
 
-# =====================================================
-# SIDEBAR FILTER
-# =====================================================
+# =========================================================
+# 6. SIDEBAR FILTER
+# =========================================================
 
-st.sidebar.markdown(
-    "<h3 style='color:#243B53;'>Filter Parameters</h3>",
-    unsafe_allow_html=True
-)
-
-st.sidebar.markdown(
-    "<p style='color:#64748B; font-size:12px;'>"
-    "Atur parameter untuk menyaring association rules."
-    "</p>",
-    unsafe_allow_html=True
-)
+st.sidebar.markdown("""
+<div class="filter-heading">Parameter Analisis</div>
+<div class="filter-description">
+Atur nilai minimum untuk menyaring aturan asosiasi
+berdasarkan karakteristik transaksi.
+</div>
+""", unsafe_allow_html=True)
 
 st.sidebar.divider()
+
+# SUPPORT
+
+st.sidebar.markdown(
+    '<div class="filter-group">01. SUPPORT</div>',
+    unsafe_allow_html=True
+)
 
 sup_lo = math.floor(rules["support"].min() * 1000) / 1000
 
@@ -227,12 +478,29 @@ min_sup = st.sidebar.slider(
     format="%.3f"
 )
 
+# CONFIDENCE
+
+st.sidebar.markdown(
+    '<div class="filter-group" style="border-color:#229B91;">'
+    '02. CONFIDENCE</div>',
+    unsafe_allow_html=True
+)
+
 min_conf = st.sidebar.slider(
     "Minimum Confidence",
     0.30,
     1.00,
     0.50,
-    0.05
+    0.05,
+    format="%.2f"
+)
+
+# LIFT
+
+st.sidebar.markdown(
+    '<div class="filter-group" style="border-color:#7966B3;">'
+    '03. LIFT</div>',
+    unsafe_allow_html=True
 )
 
 lift_lo = float(math.floor(rules["lift"].min()))
@@ -250,21 +518,38 @@ min_lift = st.sidebar.slider(
     0.5
 )
 
+# ADDITIONAL FILTER
+
 st.sidebar.divider()
 
+st.sidebar.markdown(
+    '<div class="filter-group" style="border-color:#D99A3D;">'
+    '04. FILTER TAMBAHAN</div>',
+    unsafe_allow_html=True
+)
+
 hide_series = st.sidebar.checkbox(
-    "Hide Same-Series Rules",
+    "Sembunyikan aturan antarvarian satu seri",
     value=False,
     help=(
-        "Menyembunyikan aturan antarvarian produk "
-        "yang diawali dua kata yang sama."
+        "Menyembunyikan aturan yang antecedent dan consequent-nya "
+        "diawali dua kata yang sama."
     )
 )
 
+st.sidebar.markdown("""
+<div class="filter-note">
+<b>Keterangan Parameter</b><br>
+Support: Frekuensi kemunculan kombinasi produk.<br>
+Confidence: Tingkat kepercayaan aturan asosiasi.<br>
+Lift: Kekuatan hubungan antara dua produk.
+</div>
+""", unsafe_allow_html=True)
 
-# =====================================================
-# FILTER ASSOCIATION RULES
-# =====================================================
+
+# =========================================================
+# 7. FILTER ATURAN ASOSIASI
+# =========================================================
 
 mask = (
     (rules["support"] >= min_sup)
@@ -283,47 +568,91 @@ filtered_rules = rules[mask].sort_values(
 unique_pairs = filtered_rules.drop_duplicates("pair")
 
 
-# =====================================================
-# DASHBOARD NAVIGATION
-# =====================================================
+# =========================================================
+# 8. NAVIGASI DASHBOARD
+# =========================================================
 
 tab1, tab2, tab3 = st.tabs([
-    "Exploratory Data Analysis",
-    "Association Rules",
-    "Bundling Recommendations"
+    "Analisis Data Eksploratif",
+    "Aturan Asosiasi",
+    "Rekomendasi Bundling"
 ])
 
 
-# =====================================================
-# TAB 1: EXPLORATORY DATA ANALYSIS
-# =====================================================
+# =========================================================
+# TAB 1: ANALISIS DATA EKSPLORATIF
+# =========================================================
 
 with tab1:
 
-    st.subheader("Transaction Overview")
+    st.subheader("Ringkasan Transaksi")
 
-    # SUMMARY METRICS
+    st.markdown(
+        '<div class="section-label">Indikator Utama Dataset</div>',
+        unsafe_allow_html=True
+    )
+
+    # KPI CARDS
 
     if ringkasan is not None:
 
-        cols = st.columns(len(ringkasan))
+        colors = [
+            "#3976B9",
+            "#229B91",
+            "#7966B3",
+            "#D99A3D",
+            "#C76B72",
+            "#438FAD"
+        ]
 
-        for c, (_, r) in zip(cols, ringkasan.iterrows()):
+        descriptions = [
+            "Informasi ringkasan dataset",
+            "Informasi ringkasan dataset",
+            "Informasi ringkasan dataset",
+            "Informasi ringkasan dataset",
+            "Informasi ringkasan dataset",
+            "Informasi ringkasan dataset"
+        ]
 
-            c.metric(
-                r["metrik"],
-                f"{int(r['nilai']):,}"
-            )
+        cols = st.columns(
+            min(len(ringkasan), 4),
+            gap="medium"
+        )
 
+        for i, (_, r) in enumerate(ringkasan.iterrows()):
+
+            with cols[i % len(cols)]:
+
+                color = colors[i % len(colors)]
+
+                st.markdown(
+                    f"""
+                    <div class="kpi-card"
+                         style="--accent:{color};">
+                        <div class="kpi-label">
+                            {r['metrik']}
+                        </div>
+                        <div class="kpi-value">
+                            {int(r['nilai']):,}
+                        </div>
+                        <div class="kpi-description">
+                            {descriptions[i % len(descriptions)]}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
+    st.write("")
     st.divider()
 
-    # TOP PRODUCTS AND MONTHLY TREND
+    # GRAFIK PRODUK DAN TRANSAKSI
 
-    col1, col2 = st.columns(2)
+    col1, col2 = st.columns(2, gap="large")
 
     with col1:
 
-        st.subheader("Top 10 Best-Selling Products")
+        st.subheader("10 Produk Paling Sering Dibeli")
 
         fig1, ax1 = plt.subplots(figsize=(8, 5))
 
@@ -338,7 +667,7 @@ with tab1:
         )
 
         ax1.set_xlabel(
-            "Number of Unique Transactions",
+            "Jumlah Transaksi Unik",
             fontsize=10
         )
 
@@ -349,15 +678,23 @@ with tab1:
 
         ax1.tick_params(axis="both", labelsize=9)
 
+        ax1.grid(
+            axis="x",
+            linestyle="--",
+            alpha=0.2
+        )
+
+        ax1.set_axisbelow(True)
+
         fig1.tight_layout()
 
-        st.pyplot(fig1)
+        st.pyplot(fig1, use_container_width=True)
 
         plt.close(fig1)
 
     with col2:
 
-        st.subheader("Monthly Transaction Trend")
+        st.subheader("Tren Transaksi Bulanan")
 
         fig2, ax2 = plt.subplots(figsize=(8, 5))
 
@@ -365,9 +702,11 @@ with tab1:
             monthly["Bulan"],
             monthly["Jumlah_Transaksi"],
             marker="o",
-            linewidth=2,
+            linewidth=2.5,
             markersize=5,
-            color="#3B82A0"
+            color="#3976B9",
+            markerfacecolor="#FFFFFF",
+            markeredgewidth=2
         )
 
         ax2.tick_params(
@@ -382,12 +721,12 @@ with tab1:
         )
 
         ax2.set_xlabel(
-            "Month",
+            "Bulan",
             fontsize=10
         )
 
         ax2.set_ylabel(
-            "Number of Transactions",
+            "Jumlah Transaksi",
             fontsize=10
         )
 
@@ -397,27 +736,29 @@ with tab1:
         ax2.grid(
             axis="y",
             linestyle="--",
-            alpha=0.3
+            alpha=0.25
         )
+
+        ax2.set_axisbelow(True)
 
         fig2.tight_layout()
 
-        st.pyplot(fig2)
+        st.pyplot(fig2, use_container_width=True)
 
         plt.close(fig2)
 
         st.caption(
-            "Note: December 2011 data is available only until December 9, "
-            "which explains the decline in the final month."
+            "Catatan: Data Desember 2011 hanya tersedia hingga "
+            "9 Desember sehingga terlihat penurunan pada bulan terakhir."
         )
 
-    # TOP COUNTRIES
+    # GRAFIK NEGARA
 
     if top_country is not None:
 
         st.divider()
 
-        st.subheader("Top 10 Countries by Transaction Volume")
+        st.subheader("10 Negara dengan Transaksi Terbanyak")
 
         fig_c, ax_c = plt.subplots(figsize=(10, 4))
 
@@ -426,13 +767,13 @@ with tab1:
             x="Jumlah_Transaksi",
             y="Country",
             hue="Country",
-            palette="Greens_r",
+            palette="crest",
             legend=False,
             ax=ax_c
         )
 
         ax_c.set_xlabel(
-            "Number of Unique Transactions",
+            "Jumlah Transaksi Unik",
             fontsize=10
         )
 
@@ -441,35 +782,67 @@ with tab1:
         ax_c.spines["top"].set_visible(False)
         ax_c.spines["right"].set_visible(False)
 
+        ax_c.grid(
+            axis="x",
+            linestyle="--",
+            alpha=0.2
+        )
+
+        ax_c.set_axisbelow(True)
+
         fig_c.tight_layout()
 
-        st.pyplot(fig_c)
+        st.pyplot(fig_c, use_container_width=True)
 
         plt.close(fig_c)
 
 
-# =====================================================
-# TAB 2: ASSOCIATION RULES
-# =====================================================
+# =========================================================
+# TAB 2: ATURAN ASOSIASI
+# =========================================================
 
 with tab2:
 
-    st.subheader("Association Rules Analysis")
+    st.subheader("Hasil Analisis Aturan Asosiasi")
 
-    st.markdown(
-        f"""
-        <p style='color:#64748B; font-size:13px;'>
-        Total rules found: <b>{len(filtered_rules):,}</b>
-        &nbsp; | &nbsp;
-        Unique product pairs: <b>{len(unique_pairs):,}</b>
-        </p>
-        """,
-        unsafe_allow_html=True
-    )
+    # RINGKASAN HASIL FILTER
 
+    c1, c2 = st.columns(2, gap="medium")
+
+    with c1:
+        st.markdown(
+            f"""
+            <div class="kpi-card" style="--accent:#3976B9;">
+                <div class="kpi-label">Jumlah Aturan Asosiasi</div>
+                <div class="kpi-value">{len(filtered_rules):,}</div>
+                <div class="kpi-description">
+                    Aturan yang memenuhi parameter filter
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    with c2:
+        st.markdown(
+            f"""
+            <div class="kpi-card" style="--accent:#229B91;">
+                <div class="kpi-label">Pasangan Produk Unik</div>
+                <div class="kpi-value">{len(unique_pairs):,}</div>
+                <div class="kpi-description">
+                    Pasangan produk tanpa duplikasi arah
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+    st.write("")
     st.divider()
 
-    # ASSOCIATION RULES TABLE
+    # TABEL ATURAN ASOSIASI
+
+    st.subheader("Tabel Aturan Asosiasi")
 
     kolom = [
         c for c in [
@@ -492,18 +865,18 @@ with tab2:
 
     st.divider()
 
-    # SUPPORT VS CONFIDENCE
+    # SCATTER PLOT
 
-    st.subheader("Support and Confidence Distribution")
+    st.subheader("Sebaran Support dan Confidence")
 
     st.caption(
-        "Scatter plot showing the relationship between Support "
-        "and Confidence, with Lift represented by color intensity."
+        "Hubungan antara Support dan Confidence. "
+        "Gradasi warna menunjukkan nilai Lift pada setiap aturan asosiasi."
     )
 
     if len(filtered_rules) > 0:
 
-        fig3, ax3 = plt.subplots(figsize=(9, 4.5))
+        fig3, ax3 = plt.subplots(figsize=(10, 5))
 
         scatter = ax3.scatter(
             filtered_rules["support"],
@@ -511,17 +884,23 @@ with tab2:
             c=filtered_rules["lift"],
             cmap="viridis",
             alpha=0.8,
-            s=60
+            s=65,
+            edgecolors="white",
+            linewidths=0.5
         )
 
-        fig3.colorbar(
+        cbar = fig3.colorbar(
             scatter,
-            ax=ax3,
-            label="Lift"
+            ax=ax3
         )
 
-        ax3.set_xlabel("Support")
-        ax3.set_ylabel("Confidence")
+        cbar.set_label(
+            "Nilai Lift",
+            fontsize=10
+        )
+
+        ax3.set_xlabel("Support", fontsize=10)
+        ax3.set_ylabel("Confidence", fontsize=10)
 
         ax3.spines["top"].set_visible(False)
         ax3.spines["right"].set_visible(False)
@@ -529,35 +908,37 @@ with tab2:
         ax3.grid(
             True,
             linestyle="--",
-            alpha=0.3
+            alpha=0.25
         )
+
+        ax3.set_axisbelow(True)
 
         fig3.tight_layout()
 
-        st.pyplot(fig3)
+        st.pyplot(fig3, use_container_width=True)
 
         plt.close(fig3)
 
     else:
 
         st.info(
-            "No association rules match the selected filter parameters."
+            "Tidak terdapat aturan asosiasi yang memenuhi parameter filter."
         )
 
 
-# =====================================================
-# TAB 3: BUNDLING RECOMMENDATIONS
-# =====================================================
+# =========================================================
+# TAB 3: REKOMENDASI BUNDLING
+# =========================================================
 
 with tab3:
 
-    st.subheader("Cross-Selling and Bundling Recommendations")
+    st.subheader("Rekomendasi Cross-Selling dan Bundling")
 
     st.markdown(
         """
-        <p style='color:#64748B; font-size:13px;'>
-        Product recommendations based on the association rules
-        generated by the Apriori algorithm.
+        <p style="color:#77879A; font-size:13px; line-height:1.7;">
+        Rekomendasi kombinasi produk berdasarkan pola pembelian
+        yang ditemukan melalui Algoritma Apriori.
         </p>
         """,
         unsafe_allow_html=True
@@ -568,17 +949,16 @@ with tab3:
     if len(unique_pairs) == 0:
 
         st.warning(
-            "No recommendations are available. "
-            "Adjust the Support, Confidence, or Lift thresholds."
+            "Belum terdapat rekomendasi yang memenuhi kriteria. "
+            "Silakan sesuaikan nilai Support, Confidence, atau Lift."
         )
 
     else:
 
         st.caption(
-            "One recommendation is displayed for each unique product pair, "
-            "using the direction with the highest confidence. "
-            "Association rules indicate purchasing patterns, "
-            "not causal relationships."
+            "Ditampilkan maksimal 10 pasangan produk unik berdasarkan "
+            "urutan nilai Lift dan Confidence. Setiap pasangan menggunakan "
+            "arah aturan dengan Confidence tertinggi."
         )
 
         st.write("")
@@ -588,50 +968,65 @@ with tab3:
             start=1
         ):
 
-            with st.container(border=True):
+            st.markdown(
+                f"""
+                <div class="recommendation-card">
 
-                st.markdown(
-                    f"""
-                    <p style='color:#64748B; font-size:12px;
-                    font-weight:600; margin-bottom:8px;'>
-                    RECOMMENDATION {i:02d}
-                    </p>
-                    """,
-                    unsafe_allow_html=True
-                )
+                    <div class="recommendation-number">
+                        REKOMENDASI {i:02d}
+                    </div>
 
-                st.markdown("**Product Purchased**")
+                    <div class="recommendation-label">
+                        Produk yang Dibeli
+                    </div>
 
-                st.markdown(
-                    f"<p style='color:#243B53; font-size:15px;'>"
-                    f"{row['antecedents']}</p>",
-                    unsafe_allow_html=True
-                )
+                    <div class="recommendation-product">
+                        {row['antecedents']}
+                    </div>
 
-                st.markdown("**Frequently Purchased Together**")
+                    <div style="margin-top:15px;"></div>
 
-                st.markdown(
-                    f"<p style='color:#3B82A0; font-size:15px;"
-                    f"font-weight:600;'>"
-                    f"{row['consequents']}</p>",
-                    unsafe_allow_html=True
-                )
+                    <div class="recommendation-label">
+                        Produk yang Cenderung Dibeli Bersamaan
+                    </div>
 
-                st.divider()
+                    <div class="recommendation-product secondary">
+                        {row['consequents']}
+                    </div>
 
-                metric1, metric2, metric3 = st.columns(3)
+                    <div class="recommendation-metrics">
 
-                metric1.metric(
-                    "Support",
-                    f"{row['support']:.2%}"
-                )
+                        <div class="rec-metric">
+                            <div class="rec-metric-label">
+                                Support
+                            </div>
+                            <div class="rec-metric-value">
+                                {row['support']:.2%}
+                            </div>
+                        </div>
 
-                metric2.metric(
-                    "Confidence",
-                    f"{row['confidence']:.2%}"
-                )
+                        <div class="rec-metric">
+                            <div class="rec-metric-label">
+                                Confidence
+                            </div>
+                            <div class="rec-metric-value">
+                                {row['confidence']:.2%}
+                            </div>
+                        </div>
 
-                metric3.metric(
-                    "Lift",
-                    f"{row['lift']:.2f}x"
-                )
+                        <div class="rec-metric">
+                            <div class="rec-metric-label">
+                                Lift
+                            </div>
+                            <div class="rec-metric-value">
+                                {row['lift']:.2f}x
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
