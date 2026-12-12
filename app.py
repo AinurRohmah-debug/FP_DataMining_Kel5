@@ -51,18 +51,34 @@ html, body, .stApp, [class*="css"] {
 h1, h2, h3 { color: __INK__ !important; font-family: 'Inter', 'Segoe UI', sans-serif !important; }
 h3 { font-size: 1rem !important; font-weight: 600 !important; }
 
-/* Sidebar */
-[data-testid="stSidebar"] { background: #FFFFFF; border-right: 1px solid __LINE__; }
-[data-testid="stSidebar"] .block-container { padding-top: 1.6rem; }
-.side-title { font-size: 1rem; font-weight: 700; color: __NAVY__; }
-.side-text { font-size: 0.78rem; color: __MUTED__; line-height: 1.6; margin-top: 3px; }
-.side-group {
-    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; color: __NAVY__;
-    margin: 20px 0 2px 0; padding-top: 14px; border-top: 1px solid __LINE__;
+/* Sidebar: same language as the dashboard (canvas, navy band, white cards) */
+[data-testid="stSidebar"] { background: __CANVAS__; border-right: 1px solid __LINE__; }
+[data-testid="stSidebar"] .block-container { padding-top: 1.4rem; }
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 0.8rem; }
+.side-head {
+    background: linear-gradient(110deg, __NAVY__ 0%, #17436B 100%);
+    border-radius: 10px; padding: 16px 18px;
 }
-.side-group.first { border-top: none; padding-top: 0; margin-top: 6px; }
-.side-hint { font-size: 0.74rem; color: __MUTED__; line-height: 1.55; margin-bottom: 4px; }
+.side-kicker { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #8FB3D6; font-weight: 600; margin-bottom: 5px; }
+.side-title { font-size: 1.05rem; font-weight: 700; color: #FFFFFF; }
+.side-text { font-size: 0.76rem; color: #BFD3E6; line-height: 1.55; margin-top: 4px; }
+
+div[class*="st-key-param"] {
+    background: #FFFFFF; border: 1px solid __LINE__; border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(15,42,67,0.04), 0 4px 14px rgba(15,42,67,0.05);
+    padding: 15px 17px 8px 17px;
+}
+div[class*="st-key-param"] [data-testid="stVerticalBlock"] { gap: 0.25rem; }
+.param-head { display: flex; justify-content: space-between; align-items: center; }
+.param-name { font-size: 0.86rem; font-weight: 700; color: __NAVY__; }
+.param-value {
+    font-size: 0.76rem; font-weight: 700; color: __BLUE__; background: #E7F0FA;
+    padding: 2px 10px; border-radius: 4px; font-variant-numeric: tabular-nums;
+}
+.side-hint { font-size: 0.72rem; color: __MUTED__; line-height: 1.5; }
+[data-testid="stSidebar"] [data-testid="stSliderThumbValue"] { display: none; }
+[data-testid="stSidebar"] [data-testid="stSlider"] { padding-bottom: 0; }
+[data-testid="stSidebar"] [data-testid="stCheckbox"] label p { font-size: 0.82rem; font-weight: 500; }
 
 /* Tabs */
 [data-testid="stTabs"] button { font-size: 0.9rem; font-weight: 500; color: __MUTED__; padding: 10px 18px; }
@@ -289,49 +305,77 @@ rules["seri_sama"] = (
 # SIDEBAR
 # =====================================================
 
+def sidebar_param(key, title, hint, make_slider, fmt):
+    """One compact parameter block: title with live value, short hint, slider."""
+    with st.container(key=f"param_{key}"):
+        head = st.empty()
+        st.markdown(f'<div class="side-hint">{hint}</div>', unsafe_allow_html=True)
+        value = make_slider()
+        head.markdown(
+            f'<div class="param-head"><span class="param-name">{title}</span>'
+            f'<span class="param-value">{fmt.format(value)}</span></div>',
+            unsafe_allow_html=True,
+        )
+    return value
+
+
 with st.sidebar:
     st.markdown(
+        '<div class="side-head">'
+        '<div class="side-kicker">Controls</div>'
         '<div class="side-title">Filter Parameters</div>'
-        '<div class="side-text">Set the minimum thresholds used to screen association rules.</div>',
+        '<div class="side-text">Set the minimum thresholds used to screen association rules.</div>'
+        "</div>",
         unsafe_allow_html=True,
     )
 
-    st.markdown(
-        '<div class="side-group first">Support</div>'
-        '<div class="side-hint">How often the product combination appears across all transactions.</div>',
-        unsafe_allow_html=True,
-    )
     sup_lo = math.floor(rules["support"].min() * 1000) / 1000
     sup_hi = max(float(rules["support"].max()), sup_lo + 0.001)
-    min_sup = st.slider(
-        "Minimum Support", float(sup_lo), float(sup_hi), float(sup_lo), 0.005, format="%.3f"
+    min_sup = sidebar_param(
+        "support", "Support",
+        "How often the combination appears across all transactions.",
+        lambda: st.slider(
+            "Minimum Support", float(sup_lo), float(sup_hi), float(sup_lo), 0.005,
+            format="%.3f", label_visibility="collapsed",
+        ),
+        "{:.3f}",
     )
 
-    st.markdown(
-        '<div class="side-group">Confidence</div>'
-        '<div class="side-hint">Probability of buying the second product given the first.</div>',
-        unsafe_allow_html=True,
+    min_conf = sidebar_param(
+        "confidence", "Confidence",
+        "Probability of buying the second product given the first.",
+        lambda: st.slider(
+            "Minimum Confidence", 0.30, 1.00, 0.50, 0.05,
+            format="%.2f", label_visibility="collapsed",
+        ),
+        "{:.2f}",
     )
-    min_conf = st.slider("Minimum Confidence", 0.30, 1.00, 0.50, 0.05, format="%.2f")
 
-    st.markdown(
-        '<div class="side-group">Lift</div>'
-        '<div class="side-hint">Strength of the link compared with random purchases. Above 1 indicates a positive association.</div>',
-        unsafe_allow_html=True,
-    )
     lift_lo = float(math.floor(rules["lift"].min()))
     lift_hi = max(float(math.ceil(rules["lift"].max())), lift_lo + 1.0)
-    min_lift = st.slider("Minimum Lift", lift_lo, lift_hi, lift_lo, 0.5)
-
-    st.markdown('<div class="side-group">Additional filter</div>', unsafe_allow_html=True)
-    hide_series = st.checkbox(
-        "Hide Same-Series Rules",
-        value=False,
-        help=(
-            "Hides rules between product variants "
-            "whose names start with the same two words."
+    min_lift = sidebar_param(
+        "lift", "Lift",
+        "Strength of the link versus random purchases. Above 1 is a positive association.",
+        lambda: st.slider(
+            "Minimum Lift", lift_lo, lift_hi, lift_lo, 0.5,
+            label_visibility="collapsed",
         ),
+        "{:.1f}",
     )
+
+    with st.container(key="param_extra"):
+        st.markdown(
+            '<div class="param-head"><span class="param-name">Additional filter</span></div>',
+            unsafe_allow_html=True,
+        )
+        hide_series = st.checkbox(
+            "Hide Same-Series Rules",
+            value=False,
+            help=(
+                "Hides rules between product variants "
+                "whose names start with the same two words."
+            ),
+        )
 
 
 # =====================================================
